@@ -232,7 +232,8 @@ function show(v){
 }
 $('#nForm').onclick=()=>show('form');$('#nDash').onclick=()=>show('dash');
 buildForm();show(events.length?'dash':'form');
-/* ---------- sincronización (Supabase, solo tus filas por RLS) ---------- */
+/* ---------- sincronización (hoja de Google propia vía Apps Script; login de Google por Supabase) ---------- */
+const SC_API='https://script.google.com/macros/s/AKfycbxLKMtRwBbzCUV18hzIolHJ7LESWD-wjzyjk9zQo_hxmyPxeVfdilkv9X1vVIR_oTObLQ/exec';
 const SB_URL='https://llpyxktcfubhmthqujpa.supabase.co',SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxscHl4a3RjZnViaG10aHF1anBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4MTQyMzEsImV4cCI6MjA5NTM5MDIzMX0.4dutcaJzjhuR9IQRlpBetGgLalaSZCiEDdl3oSI_f2A';
 let sb=null;
 try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storage:window.localStorage}})}catch(_){}
@@ -247,18 +248,15 @@ async function sync(){
     $('#loginBtn').hidden=!!session;
     if(!session){st('Solo en este dispositivo');return}
     st('Sincronizando…');
-    const{data:rows,error}=await sb.from('scorecard_events').select('id,data,updated_at,deleted_at').order('updated_at',{ascending:true});
-    if(error)throw error;
+    const api=async(fn,args)=>{const r=await fetch(SC_API,{method:'POST',body:JSON.stringify({jwt:session.access_token,fn,args:args||[]})});const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j.data};
+    const rows=await api('list');
     for(const r of rows){
       const i=all.findIndex(x=>x.id===r.id);
       if(i<0)all.push(fromRow(r));
       else if(!all[i]._dirty&&all[i]._rev!==r.updated_at)all[i]=fromRow(r); // lo local sin guardar gana y se sube abajo
     }
-    for(const e of all.filter(x=>x._dirty)){
-      const{data:o,error:er}=await sb.from('scorecard_events').upsert({id:e.id,data:rowData(e),deleted_at:e._del?new Date().toISOString():null},{onConflict:'id'}).select('updated_at').single();
-      if(er)throw er;
-      e._rev=o.updated_at;e._dirty=false;
-    }
+    const dirty=all.filter(x=>x._dirty);
+    if(dirty.length){const m=await api('upsertMany',[dirty.map(e=>({id:e.id,data:rowData(e),deleted:!!e._del}))]);dirty.forEach(e=>{e._rev=m[e.id];e._dirty=false})}
     persist();refresh();sel=Math.min(sel,Math.max(0,events.length-1));
     if(cur==='form'&&!touched&&events.length)show('dash');else if(cur==='dash')dash();
     st('☁ Sincronizado '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),'ok');
