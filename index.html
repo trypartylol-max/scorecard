@@ -59,6 +59,19 @@ textarea{resize:vertical;line-height:1.5;font-size:12px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
 .sync{font-size:10px;letter-spacing:1px;color:#665f58;align-self:center}.sync.ok{color:#a8ff78}.sync.err{color:#ff9f43}
 @media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.item .t small{display:block;line-height:1.4;margin-top:2px}
+.trend{overflow:visible}
+[hidden]{display:none!important}
+@media(min-width:760px){header{padding-left:calc((100% - 668px)/2);padding-right:calc((100% - 668px)/2)}}
+@media(max-width:600px){
+  input,textarea,#general{font-size:16px!important}
+  input{min-height:44px}
+  .btn,.chip,.del{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+  .stars{gap:0}
+  .stars button{font-size:24px;width:34px;height:40px}
+  .row{min-height:40px;margin-bottom:4px}
+  .trend text{font-size:16px}
+}
 </style></head><body>
 <header>
   <div><small>Live Music · Local</small><h1>Event Scorecard</h1></div>
@@ -162,7 +175,7 @@ function trend(){
   const W=600,H=240,L=30,B=30,T=10,Rr=14,n=events.length;
   const x=i=>L+(W-L-Rr)*(n===1?0:i/(n-1)),y=v=>T+(H-T-B)*(1-v/5);
   const ser=[['global','Global','#ffd700',2.5],...CATS.map(c=>[c.id,c.label,c.color,1.5])];
-  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%">`;
+  let s=`<svg class="trend" viewBox="0 0 ${W} ${H}" style="width:100%">`;
   for(let v=0;v<=5;v++)s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.05)" stroke-dasharray="4 4"/><text x="${L-6}" y="${y(v)+3}" text-anchor="end" fill="#555" font-size="10">${v}</text>`;
   events.forEach((e,i)=>{s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" fill="#555" font-size="10" font-family="Georgia">${esc(name(e).slice(0,12))}</text>`});
   ser.forEach(([k,,c,w])=>{
