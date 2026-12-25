@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-25 — Icono propio
+- Estrella sobre fondo rosa, en la pestaña y en la pantalla de inicio. Antes no tenía icono.
+
 ## 2026-12-16 — Vista en móvil y compu
 - Móvil: botones, chips y estrellas con zona táctil de 40px o más; campos de texto a 16px para que iOS no haga zoom.
 - Tendencia: textos del gráfico legibles en móvil y la última etiqueta ya no se corta.
